@@ -7,12 +7,15 @@ import { appointmentsTable } from "@/db/schema";
 
 import { AppointmentsTableActions } from "./appointment-table-actions";
 
-type Appointment = typeof appointmentsTable.$inferSelect & {
+export type AppointmentRow = Pick<
+  typeof appointmentsTable.$inferSelect,
+  "id" | "date" | "appointmentPriceInCents"
+> & {
   patient: { name: string };
-  doctor: { name: string };
+  doctor: { name: string; speciality: string };
 };
 
-export const appointmentsTableColumns: ColumnDef<Appointment>[] = [
+export const appointmentsTableColumns: ColumnDef<AppointmentRow>[] = [
   {
     id: "patient",
     accessorKey: "patient.name",

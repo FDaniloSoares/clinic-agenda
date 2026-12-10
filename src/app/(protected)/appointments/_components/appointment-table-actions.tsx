@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { appointmentsTable } from "@/db/schema";
 
-type Appointment = typeof appointmentsTable.$inferSelect;
+type Appointment = Pick<typeof appointmentsTable.$inferSelect, "id">;
 
 export const AppointmentsTableActions = ({
   appointment,

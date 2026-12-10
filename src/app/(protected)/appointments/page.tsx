@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -34,21 +34,31 @@ export default async function AppointmentsPage() {
     redirect("/clinic-form");
   }
 
-  const doctors = await db.query.doctorsTable.findMany({
-    where: eq(doctorsTable.clinicId, session.user.clinic.id),
-  });
+  const clinicId = session.user.clinic.id;
 
-  const patients = await db.query.pacientsTable.findMany({
-    where: eq(pacientsTable.clinicId, session.user.clinic.id),
-  });
-
-  const appointments = await db.query.appointmentsTable.findMany({
-    where: eq(appointmentsTable.clinicId, session.user.clinic.id),
-    with: {
-      doctor: true,
-      patient: true,
-    },
-  });
+  // independent queries: run in parallel instead of one after another
+  const [doctors, patients, appointments] = await Promise.all([
+    db.query.doctorsTable.findMany({
+      where: eq(doctorsTable.clinicId, clinicId),
+    }),
+    db.query.pacientsTable.findMany({
+      where: eq(pacientsTable.clinicId, clinicId),
+    }),
+    // only the columns the table renders, so the page payload stays small
+    db.query.appointmentsTable.findMany({
+      where: eq(appointmentsTable.clinicId, clinicId),
+      columns: {
+        id: true,
+        date: true,
+        appointmentPriceInCents: true,
+      },
+      with: {
+        doctor: { columns: { name: true, speciality: true } },
+        patient: { columns: { name: true } },
+      },
+      orderBy: desc(appointmentsTable.date),
+    }),
+  ]);
 
   return (
     <PageContainer>
