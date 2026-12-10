@@ -64,5 +64,7 @@ Alias de import: `@/*` → `src/*`.
 ## Convenções
 
 - Imports ordenados pelo `simple-import-sort` (erro de lint se fora de ordem); Prettier com `prettier-plugin-tailwindcss`.
-- UI em português (pt-BR); datas com `dayjs` (plugins `utc`/`timezone` onde há conversão).
+- Todo texto da UI, mensagens de validação/erro e dados de demo em **inglês** (sem locale pt-BR no dayjs/date-fns). Valores em BRL formatados com `en-US` (`R$350.00`). Datas com `dayjs` (plugins `utc`/`timezone` onde há conversão).
+- Tema claro/escuro via `next-themes` (`src/providers/theme-provider.tsx`, botão em `src/components/theme-toggle.tsx`). Use tokens do tema (`bg-background`, `text-muted-foreground`, `border-border`...) em vez de cores fixas como `text-gray-600`; o logo tem variante `public/Logo-dark.svg`.
+- Favicon: `src/app/icon.svg` (convenção do Next), recortado do ícone do logo.
 - Feedback ao usuário com `sonner` (`toast`).

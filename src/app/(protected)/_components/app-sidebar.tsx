@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -74,8 +75,22 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="border-b p-4">
-        <Image src="/Logo.svg" alt="Doutor agenda" width={136} height={28} />
+      <SidebarHeader className="flex-row items-center justify-between border-b p-4">
+        <Image
+          src="/Logo.svg"
+          alt="Dr. Agenda"
+          width={136}
+          height={28}
+          className="dark:hidden"
+        />
+        <Image
+          src="/Logo-dark.svg"
+          alt="Dr. Agenda"
+          width={136}
+          height={28}
+          className="hidden dark:block"
+        />
+        <ThemeToggle />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
