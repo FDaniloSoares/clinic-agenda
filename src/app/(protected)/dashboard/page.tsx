@@ -53,7 +53,8 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
   const { from, to } = await searchParams;
   if (!from || !to) {
     redirect(
-      `/dashboard?from=${dayjs().format("YYYY-MM-DD")}&to=${dayjs().add(1, "month").format("YYYY-MM-DD")}`,
+      // começa 10 dias atrás para casar com a janela do gráfico (10 antes + hoje + 10 depois)
+      `/dashboard?from=${dayjs().subtract(10, "day").format("YYYY-MM-DD")}&to=${dayjs().add(1, "month").format("YYYY-MM-DD")}`,
     );
   }
 

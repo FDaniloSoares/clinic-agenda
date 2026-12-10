@@ -1,6 +1,6 @@
 "use client";
 
-import { addMonths, format } from "date-fns";
+import { addMonths, format, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { parseAsIsoDate, useQueryState } from "nuqs";
@@ -21,7 +21,8 @@ export function DatePicker({
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [from, setFrom] = useQueryState(
     "from",
-    parseAsIsoDate.withDefault(new Date()),
+    // mesmo padrão do redirect em dashboard/page.tsx: 10 dias atrás
+    parseAsIsoDate.withDefault(subDays(new Date(), 10)),
   );
 
   const [to, setTo] = useQueryState(
