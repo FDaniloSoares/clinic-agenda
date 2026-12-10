@@ -26,8 +26,8 @@ import TopSpecialties from "./_components/top-specialties";
 
 interface DashboardPageProps {
   searchParams: Promise<{
-    from: string;
-    to: string;
+    from?: string;
+    to?: string;
   }>;
 }
 
@@ -50,13 +50,13 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
     redirect("/clinic-form");
   }
 
-  const { from, to } = await searchParams;
-  if (!from || !to) {
-    redirect(
-      // start 10 days ago to match the chart window (10 before + today + 10 after)
-      `/dashboard?from=${dayjs().subtract(10, "day").format("YYYY-MM-DD")}&to=${dayjs().add(1, "month").format("YYYY-MM-DD")}`,
-    );
-  }
+  // Fall back to the default range instead of redirecting: a redirect here runs
+  // after loading.tsx has streamed, which blanks the screen and costs a second request.
+  // Default starts 10 days ago to match the chart window (10 before + today + 10 after)
+  // and mirrors the defaults in _components/date-picker.tsx.
+  const params = await searchParams;
+  const from = params.from || dayjs().subtract(10, "day").format("YYYY-MM-DD");
+  const to = params.to || dayjs().add(1, "month").format("YYYY-MM-DD");
 
   const {
     totalRevenue,
