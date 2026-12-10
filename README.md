@@ -71,7 +71,7 @@ The subscription model is powered by Stripe, offering recurring monthly billing,
 - Email/password sign-up and sign-in
 - Google OAuth (social login)
 - Session enriched with clinic context and plan data
-- Route protection via middleware (unauthenticated → login, no clinic → onboarding)
+- Server-side route guards on every protected page (unauthenticated → login, no clinic → onboarding)
 
 ---
 
@@ -164,6 +164,7 @@ DATABASE_URL=
 
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
@@ -197,6 +198,14 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Seed (optional)
+
+After signing up and creating a clinic, populate it with sample doctors, patients and appointments:
+
+```bash
+npm run seed
+```
 
 ### Stripe Webhooks (local)
 
