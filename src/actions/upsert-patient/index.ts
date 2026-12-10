@@ -19,7 +19,7 @@ export const upsertPatient = actionClient
 
     if (!session?.user?.clinic?.id) {
       throw new Error(
-        "Você precisa estar logado e ter uma clínica selecionada",
+        "You must be signed in and have a clinic selected",
       );
     }
 
@@ -31,11 +31,11 @@ export const upsertPatient = actionClient
       });
 
       if (!patient) {
-        throw new Error("Paciente não encontrado");
+        throw new Error("Patient not found");
       }
 
       if (patient.clinicId !== session.user.clinic.id) {
-        throw new Error("Você não tem permissão para editar este paciente");
+        throw new Error("You are not allowed to edit this patient");
       }
 
       await db
@@ -47,7 +47,7 @@ export const upsertPatient = actionClient
         .where(eq(pacientsTable.id, id));
 
       revalidatePath("/patients");
-      return { message: "Paciente atualizado com sucesso" };
+      return { message: "Patient updated successfully" };
     }
 
     await db.insert(pacientsTable).values({
@@ -56,5 +56,5 @@ export const upsertPatient = actionClient
     });
 
     revalidatePath("/patients");
-    return { message: "Paciente criado com sucesso" };
+    return { message: "Patient created successfully" };
   });

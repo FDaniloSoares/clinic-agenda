@@ -30,7 +30,7 @@ export const deleteAppointment = actionClient
     });
 
     if (!appointment) {
-      throw new Error("Agendamento não encontrado");
+      throw new Error("Appointment not found");
     }
 
     if (appointment?.clinicId !== session?.user?.clinic?.id) {

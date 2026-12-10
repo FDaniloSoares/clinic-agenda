@@ -70,7 +70,7 @@ export const PatientsTableActions = ({ patient }: { patient: Patient }) => {
               <EditIcon className="mr-2 h-4 w-4" /> Edit
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDeleteDialogIsOpen(true)}>
-              <TrashIcon className="mr-2 h-4 w-4" /> Excluir
+              <TrashIcon className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -91,8 +91,8 @@ export const PatientsTableActions = ({ patient }: { patient: Patient }) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete patient</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete the patient {patient.name}? Esta
-              ação não pode ser desfeita.
+              Are you sure you want to delete the patient {patient.name}? This
+              action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

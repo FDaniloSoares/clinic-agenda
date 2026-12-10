@@ -1,7 +1,6 @@
 "use client";
 
 import { addMonths, format, subDays } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { parseAsIsoDate, useQueryState } from "nuqs";
 import React from "react";
@@ -21,7 +20,7 @@ export function DatePicker({
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [from, setFrom] = useQueryState(
     "from",
-    // mesmo padrão do redirect em dashboard/page.tsx: 10 dias atrás
+    // same default as the redirect in dashboard/page.tsx: 10 days ago
     parseAsIsoDate.withDefault(subDays(new Date(), 10)),
   );
 
@@ -38,12 +37,12 @@ export function DatePicker({
   const handleDateSelect = (dateRange: DateRange | undefined) => {
     if (dateRange?.from) {
       setFrom(dateRange.from, {
-        shallow: false, // recarregar a página
+        shallow: false, // reload the page
       });
     }
     if (dateRange?.to) {
       setTo(dateRange.to, {
-        shallow: false, // recarregar a página
+        shallow: false, // reload the page
       });
     }
   };
@@ -64,13 +63,9 @@ export function DatePicker({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "LLL dd, y", {
-                    locale: ptBR,
-                  })}{" "}
+                  {format(date.from, "LLL dd, y")}{" "}
                   -{" "}
-                  {format(date.to, "LLL dd, y", {
-                    locale: ptBR,
-                  })}
+                  {format(date.to, "LLL dd, y")}
                 </>
               ) : (
                 format(date.from, "LLL dd, y")
@@ -88,7 +83,6 @@ export function DatePicker({
             selected={date}
             onSelect={handleDateSelect}
             numberOfMonths={2}
-            locale={ptBR}
           />
         </PopoverContent>
       </Popover>

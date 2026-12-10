@@ -4,22 +4,22 @@ export const upsertDoctorSchema = z
   .object({
     id: z.string().uuid().optional(),
     name: z.string().trim().min(1, {
-      message: "Nome é obrigatório",
+      message: "Name is required",
     }),
     speciality: z
       .string()
       .trim()
-      .min(1, { message: "Especialidade é obrigatória" }),
+      .min(1, { message: "Specialty is required" }),
     appointmentPriceInCents: z.number().min(1, {
-      message: "Preço da consulta é obrigatório",
+      message: "Appointment price is required",
     }),
     availableFromWeekday: z.number().min(0).max(6),
     availableToWeekday: z.number().min(0).max(6),
     availableFromTime: z.string().min(1, {
-      message: "Hora de início é obrigatório",
+      message: "Start time is required",
     }),
     availableToTime: z.string().min(1, {
-      message: "Hora de término é obrigatório",
+      message: "End time is required",
     }),
   })
   .refine(
@@ -30,7 +30,7 @@ export const upsertDoctorSchema = z
       return false;
     },
     {
-      message: "O horário final deve ser posterior ao horário de início",
+      message: "End time must be after start time",
       path: ["availableToTime"],
     },
   );

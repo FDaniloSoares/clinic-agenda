@@ -13,19 +13,19 @@ import { getAvailableTimes } from "../get-available-times";
 
 const schema = z.object({
   patientId: z.string({
-    required_error: "Selecione um paciente",
+    required_error: "Select a patient",
   }),
   doctorId: z.string({
-    required_error: "Selecione um médico",
+    required_error: "Select a doctor",
   }),
   appointmentPriceInCents: z.number({
-    required_error: "Informe o valor da consulta",
+    required_error: "Enter appointment price",
   }),
   date: z.date({
-    required_error: "Selecione uma data",
+    required_error: "Select a date",
   }),
   horario: z.string({
-    required_error: "Selecione um horário",
+    required_error: "Select a time",
   }),
 });
 
@@ -54,7 +54,7 @@ export const addAppointment = actionClient
     );
 
     if (!isTimeAvailable) {
-      throw new Error("Horário indisponível");
+      throw new Error("Time slot unavailable");
     }
 
     // Combine date and time

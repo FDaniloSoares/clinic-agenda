@@ -335,7 +335,7 @@ export function AddAppointmentForm({ doctors, patients, children }: Props) {
                 variant="outline"
                 onClick={() => setOpen(false)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" disabled={status === "executing"}>
                 {status === "executing" ? "Creating..." : "Create Appointment"}

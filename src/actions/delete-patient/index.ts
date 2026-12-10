@@ -13,6 +13,6 @@ export async function deletePatient(id: string) {
     return { error: null };
   } catch (error) {
     console.error("Error deleting patient:", error);
-    return { error: "Erro ao excluir paciente." };
+    return { error: "Failed to delete patient." };
   }
 }

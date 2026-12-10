@@ -62,7 +62,7 @@ export const AppointmentsTableActions = ({
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setDeleteDialogIsOpen(true)}>
-            <TrashIcon className="mr-2 h-4 w-4" /> Excluir
+            <TrashIcon className="mr-2 h-4 w-4" /> Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -75,8 +75,8 @@ export const AppointmentsTableActions = ({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete appointment</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir este agendamento? Esta ação não
-              pode ser desfeita.
+              Are you sure you want to delete this appointment? This action cannot
+              be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

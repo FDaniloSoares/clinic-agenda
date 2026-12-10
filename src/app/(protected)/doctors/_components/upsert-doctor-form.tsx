@@ -451,8 +451,8 @@ const UpsertDoctorForm = ({
                       Are you sure you want to delete this doctor?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Essa ação não pode ser revertida. Isso irá deletar o
-                      médico e todas as consultas associadas a ele.
+                      This action cannot be undone. It will delete the doctor
+                      and all of their appointments.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -478,8 +478,8 @@ const UpsertDoctorForm = ({
                   ? "Saving..."
                   : "Adding..."
                 : doctor
-                  ? "Salvar"
-                  : "Adicionar"}
+                  ? "Save"
+                  : "Add"}
             </Button>
           </DialogFooter>
         </form>

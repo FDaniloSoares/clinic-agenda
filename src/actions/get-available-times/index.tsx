@@ -35,7 +35,7 @@ export const getAvailableTimes = actionClient
       throw new Error("Clinic not found");
     }
 
-    // verificar se o médico tem diponibilidade para o dia
+    // check whether the doctor works on the selected weekday
     const selectedDayOfWeek = dayjs(parsedInput.date).day();
 
     const doctor = await db.query.doctorsTable.findFirst({
@@ -54,12 +54,12 @@ export const getAvailableTimes = actionClient
       return [];
     }
 
-    // verificar se o médico tem agendamentos para o dia
+    // get the doctor's appointments on the selected day
     const appointments = await db.query.appointmentsTable.findMany({
       where: eq(appointmentsTable.doctorId, parsedInput.doctorId),
     });
 
-    // verificar se o médico tem agendamentos para o dia
+    // get the doctor's appointments on the selected day
     const appointmentsOnSelectedDay = appointments
       .filter((appointment) => {
         return dayjs(appointment.date).isSame(parsedInput.date, "day");

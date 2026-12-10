@@ -13,7 +13,7 @@ export async function createClinic(name: string) {
   });
 
   if (!session?.user) {
-    throw new Error("Usuário não autenticado");
+    throw new Error("Unauthorized");
   }
 
   const [clinic] = await db.insert(clinicsTable).values({ name }).returning();

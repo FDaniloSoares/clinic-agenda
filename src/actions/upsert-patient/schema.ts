@@ -2,11 +2,11 @@ import { z } from "zod";
 
 export const schema = z.object({
   id: z.string().uuid().optional(),
-  name: z.string().min(1, "Nome é obrigatório"),
-  email: z.string().email("Email inválido"),
-  phoneNumber: z.string().min(1, "Número de telefone é obrigatório"),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
   sex: z.enum(["male", "female", "other"], {
-    required_error: "Sexo é obrigatório",
+    required_error: "Sex is required",
   }),
 });
 

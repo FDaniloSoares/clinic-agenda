@@ -66,7 +66,7 @@ export function UpsertPatientForm({ isOpen, onSuccess, defaultValues }: Props) {
     execute(data);
   });
 
-  // Marter o array de mudança para detectar apanas na mudança do mesmo
+  // keep the dependency array so the form only resets when it changes
   useEffect(() => {
     if (isOpen) {
       form.reset(defaultValues);
@@ -168,7 +168,7 @@ export function UpsertPatientForm({ isOpen, onSuccess, defaultValues }: Props) {
 
           <DialogFooter>
             <Button type="submit" disabled={status === "executing"}>
-              Salvar
+              Save
             </Button>
           </DialogFooter>
         </form>

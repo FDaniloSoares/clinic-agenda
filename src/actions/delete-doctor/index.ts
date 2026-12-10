@@ -30,7 +30,7 @@ export const deleteDoctor = actionClient
     });
 
     if (!doctor) {
-      throw new Error("Médico não encontrado");
+      throw new Error("Doctor not found");
     }
 
     if (doctor?.clinicId !== session?.user?.clinic?.id) {

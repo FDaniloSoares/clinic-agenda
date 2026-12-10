@@ -52,11 +52,11 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
       <CardContent className="flex flex-col gap-2">
         <Badge variant="outline">
           <Calendar1Icon className="mr-1" />
-          {availability.from.format("dddd")} a {availability.to.format("dddd")}
+          {availability.from.format("dddd")} to {availability.to.format("dddd")}
         </Badge>
         <Badge variant="outline">
           <ClockIcon className="mr-1" />
-          {availability.from.format("HH:mm")} as{" "}
+          {availability.from.format("HH:mm")} to{" "}
           {availability.to.format("HH:mm")}
         </Badge>
         <Badge variant="outline">

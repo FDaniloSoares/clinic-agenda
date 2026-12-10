@@ -58,12 +58,12 @@ const localTimeToUTC = (time: string) => {
 // Horários em hora local de São Paulo; convertidos para UTC na gravação.
 // `weight` = popularidade relativa (deixa o ranking do dashboard interessante).
 const DOCTORS = [
-  { name: "Dr. Ricardo Almeida", speciality: "Cardiologia", appointmentPriceInCents: 35000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "08:00:00", availableToTime: "18:00:00", weight: 5 },
-  { name: "Dra. Beatriz Monteiro", speciality: "Dermatologia", appointmentPriceInCents: 28000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "09:00:00", availableToTime: "17:00:00", weight: 4 },
-  { name: "Dr. Gustavo Ferraz", speciality: "Ortopedia", appointmentPriceInCents: 42000, availableFromWeekday: 1, availableToWeekday: 6, availableFromTime: "08:00:00", availableToTime: "14:00:00", weight: 3 },
-  { name: "Dra. Larissa Campos", speciality: "Pediatria", appointmentPriceInCents: 22000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "07:30:00", availableToTime: "16:00:00", weight: 4 },
-  { name: "Dr. Thiago Nogueira", speciality: "Clínica Geral", appointmentPriceInCents: 18000, availableFromWeekday: 1, availableToWeekday: 6, availableFromTime: "08:00:00", availableToTime: "19:00:00", weight: 6 },
-  { name: "Dra. Patrícia Lacerda", speciality: "Ginecologia", appointmentPriceInCents: 30000, availableFromWeekday: 2, availableToWeekday: 5, availableFromTime: "10:00:00", availableToTime: "18:00:00", weight: 3 },
+  { name: "Dr. Ricardo Almeida", speciality: "Cardiology", appointmentPriceInCents: 35000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "08:00:00", availableToTime: "18:00:00", weight: 5 },
+  { name: "Dr. Beatriz Monteiro", speciality: "Dermatology", appointmentPriceInCents: 28000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "09:00:00", availableToTime: "17:00:00", weight: 4 },
+  { name: "Dr. Gustavo Ferraz", speciality: "Orthopedics", appointmentPriceInCents: 42000, availableFromWeekday: 1, availableToWeekday: 6, availableFromTime: "08:00:00", availableToTime: "14:00:00", weight: 3 },
+  { name: "Dr. Larissa Campos", speciality: "Pediatrics", appointmentPriceInCents: 22000, availableFromWeekday: 1, availableToWeekday: 5, availableFromTime: "07:30:00", availableToTime: "16:00:00", weight: 4 },
+  { name: "Dr. Thiago Nogueira", speciality: "Internal Medicine", appointmentPriceInCents: 18000, availableFromWeekday: 1, availableToWeekday: 6, availableFromTime: "08:00:00", availableToTime: "19:00:00", weight: 6 },
+  { name: "Dr. Patrícia Lacerda", speciality: "Gynecology & Obstetrics", appointmentPriceInCents: 30000, availableFromWeekday: 2, availableToWeekday: 5, availableFromTime: "10:00:00", availableToTime: "18:00:00", weight: 3 },
 ];
 
 const FIRST_NAMES_M = ["Rafael", "Eduardo", "Marcelo", "Vinícius", "André", "Rodrigo", "Fábio", "Leandro", "Caio", "Matheus", "Samuel", "Otávio", "Daniel", "Igor", "Renan", "Hugo", "Alexandre", "Murilo", "Fernando", "César"];

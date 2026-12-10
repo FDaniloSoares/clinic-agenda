@@ -40,8 +40,8 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
     redirect("/authentication");
   }
 
-  // ELIMINADO POIS ISSO É FEITO NO PLUGIN DO BETTER AUTH EM auth.ts
-  // preciso pegar as clínicas do usuário
+  // REMOVED: the clinic is now attached to the session by the better-auth plugin in auth.ts
+  // fetch the user's clinics
   // const clinics = await db.query.UserToClinicTable.findMany({
   //   where: eq(UserToClinicTable.userId, session.user.id),
   // });
@@ -53,7 +53,7 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
   const { from, to } = await searchParams;
   if (!from || !to) {
     redirect(
-      // começa 10 dias atrás para casar com a janela do gráfico (10 antes + hoje + 10 depois)
+      // start 10 days ago to match the chart window (10 before + today + 10 after)
       `/dashboard?from=${dayjs().subtract(10, "day").format("YYYY-MM-DD")}&to=${dayjs().add(1, "month").format("YYYY-MM-DD")}`,
     );
   }
