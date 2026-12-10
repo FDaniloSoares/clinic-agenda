@@ -68,3 +68,4 @@ Alias de import: `@/*` → `src/*`.
 - Tema claro/escuro via `next-themes` (`src/providers/theme-provider.tsx`, botão em `src/components/theme-toggle.tsx`). Use tokens do tema (`bg-background`, `text-muted-foreground`, `border-border`...) em vez de cores fixas como `text-gray-600`; o logo tem variante `public/Logo-dark.svg`.
 - Favicon: `src/app/icon.svg` (convenção do Next), recortado do ícone do logo.
 - Feedback ao usuário com `sonner` (`toast`).
+- Performance: funções da Vercel fixadas em `gru1` (São Paulo, mesma região do Neon) via `vercel.json`. Rotas protegidas têm `loading.tsx` com `Skeleton`. `DataTable` pagina no cliente (`pageSize`, padrão 10); em listas grandes selecione só as colunas usadas e rode queries independentes em `Promise.all`.
