@@ -1,7 +1,17 @@
-import { and, count, desc, eq, gte, lte, sql, sum } from "drizzle-orm";
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import { and, asc, count, desc, eq, gte, lte, sql, sum } from "drizzle-orm";
 
 import { db } from "@/db";
 import { appointmentsTable, doctorsTable, pacientsTable } from "@/db/schema";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+// The server runs in UTC, but "today" must be the clinic's day, not the server's.
+// Clinics are in Brazil for now; move this to the clinic record if that changes.
+const CLINIC_TIMEZONE = "America/Sao_Paulo";
 
 interface Params {
   from: string;
@@ -16,6 +26,10 @@ interface Params {
 }
 
 export const getDashboard = async ({ from, to, session }: Params) => {
+  const now = dayjs().tz(CLINIC_TIMEZONE);
+  const todayStart = now.startOf("day").toDate();
+  const todayEnd = now.endOf("day").toDate();
+
   const [
     [totalRevenue],
     [totalAppointments],
@@ -103,9 +117,10 @@ export const getDashboard = async ({ from, to, session }: Params) => {
     db.query.appointmentsTable.findMany({
       where: and(
         eq(appointmentsTable.clinicId, session.user.clinic.id),
-        gte(appointmentsTable.date, new Date()),
-        lte(appointmentsTable.date, new Date()),
+        gte(appointmentsTable.date, todayStart),
+        lte(appointmentsTable.date, todayEnd),
       ),
+      orderBy: asc(appointmentsTable.date),
       with: {
         patient: true,
         doctor: true,
