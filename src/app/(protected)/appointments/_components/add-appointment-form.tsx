@@ -229,11 +229,11 @@ export function AddAppointmentForm({ doctors, patients, children }: Props) {
                         field.onChange(values.floatValue! * 100);
                       }}
                       disabled={!selectedDoctor}
-                      prefix="R$ "
+                      prefix="$"
                       decimalScale={2}
                       fixedDecimalScale
-                      decimalSeparator=","
-                      thousandSeparator="."
+                      decimalSeparator="."
+                      thousandSeparator=","
                     />
                   </FormControl>
                   <FormMessage />

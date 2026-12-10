@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrencyInBRL } from "@/helpers/currency";
+import { formatCurrency } from "@/helpers/currency";
 
 interface StatsCardsProps {
   totalRevenue: number | null;
@@ -24,7 +24,7 @@ const StatsCards = ({
   const stats = [
     {
       title: "Revenue",
-      value: totalRevenue ? formatCurrencyInBRL(totalRevenue) : "R$ 0,00",
+      value: totalRevenue ? formatCurrency(totalRevenue) : formatCurrency(0),
       icon: DollarSignIcon,
     },
     {

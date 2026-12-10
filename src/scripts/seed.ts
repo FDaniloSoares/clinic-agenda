@@ -224,7 +224,7 @@ async function main() {
   );
   const totalRevenueFormatted = new Intl.NumberFormat("pt-BR", {
     style: "currency",
-    currency: "BRL",
+    currency: "USD",
   }).format(totalRevenueCents / 100);
 
   console.log("─".repeat(40));

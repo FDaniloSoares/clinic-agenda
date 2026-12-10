@@ -55,7 +55,7 @@ The subscription model is powered by Stripe, offering recurring monthly billing,
 
 ### Subscription & Billing (Stripe)
 
-- **Essential Plan** — R$ 59/month
+- **Essential Plan** — $60/month
   - Up to 3 doctors
   - Unlimited appointments
   - Analytics dashboard

@@ -57,7 +57,7 @@ export const appointmentsTableColumns: ColumnDef<AppointmentRow>[] = [
       const price = row.original.appointmentPriceInCents;
       return new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "BRL",
+        currency: "USD",
       }).format(price / 100);
     },
   },

@@ -1,6 +1,6 @@
-export const formatCurrencyInBRL = (value: number) => {
+export const formatCurrency = (valueInCents: number) => {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "BRL",
-  }).format(value / 100);
+    currency: "USD",
+  }).format(valueInCents / 100);
 };

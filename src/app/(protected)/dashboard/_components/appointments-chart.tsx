@@ -11,7 +11,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { formatCurrencyInBRL } from "@/helpers/currency";
+import { formatCurrency } from "@/helpers/currency";
 
 interface DailyAppointment {
   date: string;
@@ -85,7 +85,7 @@ const AppointmentsChart = ({
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              tickFormatter={(value) => formatCurrencyInBRL(value)}
+              tickFormatter={(value) => formatCurrency(value)}
             />
 
             <ChartTooltip
@@ -100,7 +100,7 @@ const AppointmentsChart = ({
                             Revenue:
                           </span>
                           <span className="font-semibold">
-                            {formatCurrencyInBRL(Number(value))}
+                            {formatCurrency(Number(value))}
                           </span>
                         </>
                       );

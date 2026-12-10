@@ -15,7 +15,7 @@ import {
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { doctorsTable } from "@/db/schema";
-import { formatCurrencyInBRL } from "@/helpers/currency";
+import { formatCurrency } from "@/helpers/currency";
 
 import { getAvailability } from "../_helpers/availability";
 import UpsertDoctorForm from "./upsert-doctor-form";
@@ -61,7 +61,7 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
         </Badge>
         <Badge variant="outline">
           <DollarSignIcon className="mr-1" />
-          {formatCurrencyInBRL(doctor.appointmentPriceInCents)}
+          {formatCurrency(doctor.appointmentPriceInCents)}
         </Badge>
       </CardContent>
       <Separator />

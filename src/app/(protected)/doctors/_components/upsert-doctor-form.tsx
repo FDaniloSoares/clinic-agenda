@@ -229,12 +229,12 @@ const UpsertDoctorForm = ({
                   }}
                   decimalScale={2}
                   fixedDecimalScale
-                  decimalSeparator=","
+                  decimalSeparator="."
                   allowNegative={false}
                   allowLeadingZeros={false}
-                  thousandSeparator="."
+                  thousandSeparator=","
                   customInput={Input}
-                  prefix="R$"
+                  prefix="$"
                 />
                 <FormMessage />
               </FormItem>
