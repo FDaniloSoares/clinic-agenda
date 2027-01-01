@@ -112,8 +112,8 @@ const UpsertDoctorForm = ({
       toast.success("Doctor added successfully");
       onSuccess?.();
     },
-    onError: () => {
-      toast.error("Failed to add doctor");
+    onError: ({ error }) => {
+      toast.error(error.serverError || "Failed to save doctor");
     },
   });
 

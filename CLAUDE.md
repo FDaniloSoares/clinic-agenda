@@ -8,13 +8,14 @@ Guia para agentes de código trabalhando neste repositório. Visão de produto e
 npm run dev            # Next.js dev server (Turbopack) em http://localhost:3000
 npm run build          # build de produção
 npm run lint           # ESLint (next/core-web-vitals + simple-import-sort)
+npm test               # Vitest (tests/), com Postgres em memória (PGlite)
 npm run seed           # popula médicos/pacientes/agendamentos na PRIMEIRA clínica do banco
 npx drizzle-kit generate   # gera migration a partir de src/db/schema.ts
 npx drizzle-kit migrate    # aplica migrations em ./drizzle
 stripe listen --forward-to localhost:3000/api/stripe/webhook   # webhooks locais
 ```
 
-Não há suíte de testes. Valide mudanças com `npm run lint` e `npm run build`.
+Valide mudanças com `npm run lint`, `npm test` e `npm run build`. Os testes aplicam as migrations de `./drizzle` em um PGlite novo e nunca usam o `DATABASE_URL`; sessão e `next/*` são mockados em `tests/setup.ts`.
 
 O seed exige que já exista uma clínica (crie uma conta e passe pelo `/clinic-form` antes).
 
@@ -39,23 +40,26 @@ Alias de import: `@/*` → `src/*`.
   ```ts
   export const x = actionClient.schema(zodSchema).action(async ({ parsedInput }) => { ... revalidatePath("/rota"); });
   ```
-  Schemas reutilizados no form ficam em `schema.ts` ao lado. Cada action checa sessão/clínica e termina com `revalidatePath`. No client, chame via `useAction` do `next-safe-action/hooks`.
+  Schemas reutilizados no form ficam em `schema.ts` ao lado. Cada action checa sessão/clínica e termina com `revalidatePath`. Para mostrar uma mensagem ao usuário, lance `ActionError` (`src/lib/safe-action.ts`); qualquer outro erro chega ao client como mensagem genérica. Updates/deletes por id também filtram por `clinicId`. No client, chame via `useAction` do `next-safe-action/hooks`.
 - **Leitura de dados**: direto no server component via `db.query.*` / Drizzle. Agregações do dashboard em `src/data/get-dashboard.ts` (queries em `Promise.all`). Filtro de período do dashboard vem dos search params `from`/`to` (`YYYY-MM-DD`).
 - **Componentes de rota** ficam colocados: `_components/`, `_constants/`, `_helpers/` dentro da pasta da rota. `src/components/ui/` é shadcn (gerado; edite com cuidado).
 
 ## Banco (`src/db/schema.ts`)
 
-- Tabelas: `users`, `sessions`, `accounts`, `verifications` (better-auth, `usePlural: true`), `clinics`, `user_to_clinic`, `doctors`, `pacients`, `appointments`.
+- Tabelas: `users`, `sessions`, `accounts`, `verifications` (better-auth, `usePlural: false`; os `modelName` em `src/lib/auth.ts` são os nomes dos exports, ex. `usersTable`), `clinics`, `user_to_clinic`, `doctors`, `pacients`, `appointments`.
 - Atenção à grafia: a tabela/export de pacientes é **`pacients` / `pacientsTable`** (não "patients"). Não renomeie sem migration.
 - Dinheiro sempre em centavos (`appointmentPriceInCents`); formate com `src/helpers/currency.ts`.
-- Disponibilidade do médico: `availableFromWeekday`/`availableToWeekday` (0 = domingo) e `availableFromTime`/`availableToTime` como `HH:mm:ss` **em UTC**. `upsert-doctor` converte do horário local para UTC; `get-available-times` converte de volta. Slots de 30 min entre 05:00 e 23:30 (`src/helpers/time.ts`).
+- Disponibilidade do médico: `availableFromWeekday`/`availableToWeekday` (0 = domingo) e `availableFromTime`/`availableToTime` como `HH:mm:ss` **em UTC**. `upsert-doctor` converte do horário da clínica para UTC; `get-available-times` converte de volta.
+- Fuso: use sempre `src/helpers/clinic-time.ts` (`America/Sao_Paulo`), nunca a hora local do servidor (UTC na Vercel) ou do navegador. O dia do agendamento vai do client para as actions como `YYYY-MM-DD`.
+- Índices únicos: `appointments (doctor_id, date)` impede agendamento duplicado; `pacients (clinic_id, email)` permite o mesmo paciente em clínicas diferentes.
+- Slots de 30 min entre 05:00 e 23:30 (`src/helpers/time.ts`).
 - Após alterar o schema: `npx drizzle-kit generate` e commitar a migration em `drizzle/`.
 
 ## Stripe
 
 - `create-stripe-checkout` cria sessão de assinatura com `subscription_data.metadata.userId`.
 - `src/app/api/stripe/webhook/route.ts`: `invoice.paid` → grava `stripeCustomerId`, `stripeSubscriptionId`, `plan = "essential"` no usuário; `customer.subscription.deleted` → zera esses campos.
-- O plano fica no **usuário** (`users.plan`), não na clínica. Hoje o limite "até 3 médicos" do plano não é aplicado no código.
+- O plano fica no **usuário** (`users.plan`), não na clínica. O limite de 3 médicos (`MAX_DOCTORS` em `src/helpers/plan.ts`) vale para toda clínica, com ou sem assinatura, e só bloqueia novos cadastros. Ter assinatura ativa ainda não é exigido para usar o app.
 
 ## Variáveis de ambiente (`.env`, ignorado pelo git)
 

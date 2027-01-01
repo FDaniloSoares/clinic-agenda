@@ -207,6 +207,14 @@ After signing up and creating a clinic, populate it with sample doctors, patient
 npm run seed
 ```
 
+### Tests
+
+```bash
+npm test
+```
+
+Runs against an in-memory Postgres (PGlite), so no database setup is needed.
+
 ### Stripe Webhooks (local)
 
 ```bash

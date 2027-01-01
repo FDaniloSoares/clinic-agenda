@@ -5,10 +5,18 @@ import { headers } from "next/headers";
 
 import { db } from "@/db";
 import { pacientsTable } from "@/db/schema";
+import { isUniqueViolation } from "@/helpers/db-error";
 import { auth } from "@/lib/auth";
-import { actionClient } from "@/lib/safe-action";
+import { actionClient,ActionError } from "@/lib/safe-action";
 
 import { schema } from "./schema";
+
+const handleDuplicateEmail = (error: unknown): never => {
+  if (isUniqueViolation(error)) {
+    throw new ActionError("A patient with this email already exists");
+  }
+  throw error;
+};
 
 export const upsertPatient = actionClient
   .schema(schema)
@@ -18,7 +26,7 @@ export const upsertPatient = actionClient
     });
 
     if (!session?.user?.clinic?.id) {
-      throw new Error(
+      throw new ActionError(
         "You must be signed in and have a clinic selected",
       );
     }
@@ -31,11 +39,11 @@ export const upsertPatient = actionClient
       });
 
       if (!patient) {
-        throw new Error("Patient not found");
+        throw new ActionError("Patient not found");
       }
 
       if (patient.clinicId !== session.user.clinic.id) {
-        throw new Error("You are not allowed to edit this patient");
+        throw new ActionError("You are not allowed to edit this patient");
       }
 
       await db
@@ -44,16 +52,20 @@ export const upsertPatient = actionClient
           ...data,
           updatedAt: new Date(),
         })
-        .where(eq(pacientsTable.id, id));
+        .where(eq(pacientsTable.id, id))
+        .catch(handleDuplicateEmail);
 
       revalidatePath("/patients");
       return { message: "Patient updated successfully" };
     }
 
-    await db.insert(pacientsTable).values({
-      ...data,
-      clinicId: session.user.clinic.id,
-    });
+    await db
+      .insert(pacientsTable)
+      .values({
+        ...data,
+        clinicId: session.user.clinic.id,
+      })
+      .catch(handleDuplicateEmail);
 
     revalidatePath("/patients");
     return { message: "Patient created successfully" };

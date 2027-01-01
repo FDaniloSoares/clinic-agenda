@@ -1,17 +1,16 @@
-import dayjs from "dayjs";
-import timezone from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
 import { and, asc, count, desc, eq, gte, lte, sql, sum } from "drizzle-orm";
 
 import { db } from "@/db";
 import { appointmentsTable, doctorsTable, pacientsTable } from "@/db/schema";
+import {
+  CLINIC_TIMEZONE,
+  getClinicDayRange,
+  getClinicToday,
+} from "@/helpers/clinic-time";
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
-
-// The server runs in UTC, but "today" must be the clinic's day, not the server's.
-// Clinics are in Brazil for now; move this to the clinic record if that changes.
-const CLINIC_TIMEZONE = "America/Sao_Paulo";
+// Dates are stored in UTC: convert before grouping, so each appointment counts on
+// the clinic's day. `sql.raw` keeps SELECT and GROUP BY textually identical.
+const clinicDay = sql<string>`DATE(${appointmentsTable.date} AT TIME ZONE 'UTC' AT TIME ZONE ${sql.raw(`'${CLINIC_TIMEZONE}'`)})`;
 
 interface Params {
   from: string;
@@ -26,9 +25,10 @@ interface Params {
 }
 
 export const getDashboard = async ({ from, to, session }: Params) => {
-  const now = dayjs().tz(CLINIC_TIMEZONE);
-  const todayStart = now.startOf("day").toDate();
-  const todayEnd = now.endOf("day").toDate();
+  const { start: todayStart, end: todayEnd } =
+    getClinicDayRange(getClinicToday());
+  const { start: rangeStart } = getClinicDayRange(from);
+  const { end: rangeEnd } = getClinicDayRange(to);
 
   const [
     [totalRevenue],
@@ -48,8 +48,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session?.user?.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, rangeStart),
+          lte(appointmentsTable.date, rangeEnd),
         ),
       ),
     db
@@ -60,8 +60,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, rangeStart),
+          lte(appointmentsTable.date, rangeEnd),
         ),
       ),
     db
@@ -90,8 +90,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
         appointmentsTable,
         and(
           eq(appointmentsTable.doctorId, doctorsTable.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, rangeStart),
+          lte(appointmentsTable.date, rangeEnd),
         ),
       )
       .where(eq(doctorsTable.clinicId, session.user.clinic.id))
@@ -108,8 +108,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, rangeStart),
+          lte(appointmentsTable.date, rangeEnd),
         ),
       )
       .groupBy(doctorsTable.speciality)
@@ -128,7 +128,7 @@ export const getDashboard = async ({ from, to, session }: Params) => {
     }),
     db
       .select({
-        date: sql<string>`DATE(${appointmentsTable.date})`.as("date"),
+        date: clinicDay.as("date"),
         appointments: count(appointmentsTable.id),
         revenue:
           sql<number>`COALESCE(SUM(${appointmentsTable.appointmentPriceInCents}), 0)`.as(
@@ -139,12 +139,12 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, rangeStart),
+          lte(appointmentsTable.date, rangeEnd),
         ),
       )
-      .groupBy(sql`DATE(${appointmentsTable.date})`)
-      .orderBy(sql`DATE(${appointmentsTable.date})`),
+      .groupBy(clinicDay)
+      .orderBy(clinicDay),
   ]);
 
   return {

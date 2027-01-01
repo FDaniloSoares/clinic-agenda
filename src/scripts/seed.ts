@@ -214,6 +214,8 @@ async function main() {
   const insertedAppointments = await db
     .insert(appointmentsTable)
     .values(appointments)
+    // random slots can repeat; a doctor has one appointment per slot
+    .onConflictDoNothing()
     .returning();
 
   console.log(`   ${insertedAppointments.length} appointments inserted.\n`);

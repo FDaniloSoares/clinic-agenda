@@ -10,7 +10,8 @@ import { UserToClinicTable } from "@/db/schema";
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
-    usePlural: true,
+    // modelName below already holds the exact schema export names
+    usePlural: false,
     schema,
   }),
   socialProviders: {

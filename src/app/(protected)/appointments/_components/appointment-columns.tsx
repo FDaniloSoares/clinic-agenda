@@ -1,9 +1,9 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
 
 import { appointmentsTable } from "@/db/schema";
+import { formatInClinicTime } from "@/helpers/clinic-time";
 
 import { AppointmentsTableActions } from "./appointment-table-actions";
 
@@ -32,7 +32,7 @@ export const appointmentsTableColumns: ColumnDef<AppointmentRow>[] = [
     header: "Date",
     cell: ({ row }) => {
       const date = row.original.date;
-      return format(date, "PPP");
+      return formatInClinicTime(date, "MMMM D, YYYY");
     },
   },
   {
@@ -41,7 +41,7 @@ export const appointmentsTableColumns: ColumnDef<AppointmentRow>[] = [
     header: "Time",
     cell: ({ row }) => {
       const date = row.original.date;
-      return format(date, "HH:mm");
+      return formatInClinicTime(date, "HH:mm");
     },
   },
   {

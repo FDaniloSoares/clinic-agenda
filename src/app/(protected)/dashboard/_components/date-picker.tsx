@@ -1,8 +1,8 @@
 "use client";
 
-import { addMonths, format, subDays } from "date-fns";
+import { addMonths, format, isValid, parseISO, subDays } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { parseAsIsoDate, useQueryState } from "nuqs";
+import { createParser, useQueryState } from "nuqs";
 import React from "react";
 import { DateRange } from "react-day-picker";
 
@@ -15,18 +15,29 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+// nuqs' parseAsIsoDate reads the day as UTC midnight, which the calendar shows as
+// the previous day in Brazil. Read and write it as a local calendar day instead.
+const parseAsLocalDate = createParser({
+  parse: (value) => {
+    const date = parseISO(value);
+    return isValid(date) ? date : null;
+  },
+  serialize: (date: Date) => format(date, "yyyy-MM-dd"),
+  eq: (a, b) => a.getTime() === b.getTime(),
+});
+
 export function DatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [from, setFrom] = useQueryState(
     "from",
     // same default as the redirect in dashboard/page.tsx: 10 days ago
-    parseAsIsoDate.withDefault(subDays(new Date(), 10)),
+    parseAsLocalDate.withDefault(subDays(new Date(), 10)),
   );
 
   const [to, setTo] = useQueryState(
     "to",
-    parseAsIsoDate.withDefault(addMonths(new Date(), 1)),
+    parseAsLocalDate.withDefault(addMonths(new Date(), 1)),
   );
 
   const date = {
