@@ -1,26 +1,12 @@
 import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
 
 import { doctorsTable } from "@/db/schema";
+import { utcTimeToClinicTime } from "@/helpers/clinic-time";
 
-dayjs.extend(utc);
-
-export const getAvailability = (doctor: typeof doctorsTable.$inferSelect) => {
-  const from = dayjs()
-    .utc()
-    .day(doctor.availableFromWeekday)
-    .set("hour", Number(doctor.availableFromTime.split(":")[0]))
-    .set("minute", Number(doctor.availableFromTime.split(":")[1]))
-    .set("second", Number(doctor.availableFromTime.split(":")[2] || 0))
-    .local();
-
-  const to = dayjs()
-    .utc()
-    .day(doctor.availableToWeekday)
-    .set("hour", Number(doctor.availableToTime.split(":")[0]))
-    .set("minute", Number(doctor.availableToTime.split(":")[1]))
-    .set("second", Number(doctor.availableToTime.split(":")[2] || 0))
-    .local();
-
-  return { from, to };
-};
+/** Doctor availability as shown in the UI, in the clinic's timezone. */
+export const getAvailability = (doctor: typeof doctorsTable.$inferSelect) => ({
+  fromWeekday: dayjs().day(doctor.availableFromWeekday).format("dddd"),
+  toWeekday: dayjs().day(doctor.availableToWeekday).format("dddd"),
+  fromTime: utcTimeToClinicTime(doctor.availableFromTime),
+  toTime: utcTimeToClinicTime(doctor.availableToTime),
+});

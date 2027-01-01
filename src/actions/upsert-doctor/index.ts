@@ -1,61 +1,75 @@
 "use server";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
+import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 import { db } from "@/db";
-import { doctorsTable } from "@/db/schema";
+import { clinicsTable, doctorsTable } from "@/db/schema";
+import { clinicTimeToUtcTime } from "@/helpers/clinic-time";
+import { MAX_DOCTORS } from "@/helpers/plan";
 import { auth } from "@/lib/auth";
-import { actionClient } from "@/lib/safe-action";
+import { actionClient,ActionError } from "@/lib/safe-action";
 
 import { upsertDoctorSchema } from "./schema";
 
-dayjs.extend(utc);
-
 export const upsertDoctor = actionClient
   .schema(upsertDoctorSchema)
-  .action(async ({ parsedInput: data }) => {
-    const availableFromTimeUTC = dayjs()
-      .set("hour", parseInt(data.availableFromTime.split(":")[0]))
-      .set("minute", parseInt(data.availableFromTime.split(":")[1]))
-      .set("second", parseInt(data.availableFromTime.split(":")[2]))
-      .utc();
-
-    const availableToTimeUTC = dayjs()
-      .set("hour", parseInt(data.availableToTime.split(":")[0]))
-      .set("minute", parseInt(data.availableToTime.split(":")[1]))
-      .set("second", parseInt(data.availableToTime.split(":")[2]))
-      .utc();
-
+  .action(async ({ parsedInput }) => {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session?.user) {
-      throw new Error("Unauthorized");
+      throw new ActionError("Unauthorized");
     }
 
     if (!session.user.clinic) {
-      throw new Error("Clinic not found");
+      throw new ActionError("Clinic not found");
     }
 
-    await db
-      .insert(doctorsTable)
-      .values({
-        ...data,
-        id: data.id,
-        clinicId: session?.user.clinic?.id,
-        availableFromTime: availableFromTimeUTC.format("HH:mm:ss"),
-        availableToTime: availableToTimeUTC.format("HH:mm:ss"),
-      })
-      .onConflictDoUpdate({
-        target: [doctorsTable.id],
-        set: {
-          ...data,
-          availableFromTime: availableFromTimeUTC.format("HH:mm:ss"),
-          availableToTime: availableToTimeUTC.format("HH:mm:ss"),
-        },
+    const clinicId = session.user.clinic.id;
+    const { id, ...data } = parsedInput;
+    const values = {
+      ...data,
+      availableFromTime: clinicTimeToUtcTime(data.availableFromTime),
+      availableToTime: clinicTimeToUtcTime(data.availableToTime),
+    };
+
+    if (id) {
+      const updated = await db
+        .update(doctorsTable)
+        .set(values)
+        .where(
+          and(eq(doctorsTable.id, id), eq(doctorsTable.clinicId, clinicId)),
+        )
+        .returning({ id: doctorsTable.id });
+
+      if (updated.length === 0) {
+        throw new ActionError("Doctor not found");
+      }
+    } else {
+      await db.transaction(async (tx) => {
+        // lock the clinic so simultaneous requests can't both pass the limit
+        await tx
+          .select({ id: clinicsTable.id })
+          .from(clinicsTable)
+          .where(eq(clinicsTable.id, clinicId))
+          .for("update");
+
+        const [doctors] = await tx
+          .select({ total: count() })
+          .from(doctorsTable)
+          .where(eq(doctorsTable.clinicId, clinicId));
+
+        if (doctors.total >= MAX_DOCTORS) {
+          throw new ActionError(
+            `Your plan allows up to ${MAX_DOCTORS} doctors`,
+          );
+        }
+
+        await tx.insert(doctorsTable).values({ ...values, clinicId });
       });
+    }
+
     revalidatePath("/doctors");
   });

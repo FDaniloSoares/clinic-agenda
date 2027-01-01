@@ -1,29 +1,39 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { appointmentsTable } from "@/db/schema";
+import { appointmentsTable, pacientsTable } from "@/db/schema";
+import { clinicDateTimeToDate } from "@/helpers/clinic-time";
+import { isUniqueViolation } from "@/helpers/db-error";
 import { auth } from "@/lib/auth";
-import { actionClient } from "@/lib/safe-action";
+import { actionClient,ActionError } from "@/lib/safe-action";
 
 import { getAvailableTimes } from "../get-available-times";
 
 const schema = z.object({
-  patientId: z.string({
-    required_error: "Select a patient",
-  }),
-  doctorId: z.string({
-    required_error: "Select a doctor",
-  }),
+  patientId: z
+    .string({
+      required_error: "Select a patient",
+    })
+    .uuid(),
+  doctorId: z
+    .string({
+      required_error: "Select a doctor",
+    })
+    .uuid(),
   appointmentPriceInCents: z.number({
     required_error: "Enter appointment price",
   }),
-  date: z.date({
-    required_error: "Select a date",
-  }),
+  // calendar day in the clinic (YYYY-MM-DD), not an instant
+  date: z
+    .string({
+      required_error: "Select a date",
+    })
+    .date(),
   horario: z.string({
     required_error: "Select a time",
   }),
@@ -37,13 +47,28 @@ export const addAppointment = actionClient
     });
 
     if (!session?.user) {
-      throw new Error("Unauthorized");
+      throw new ActionError("Unauthorized");
     }
 
     if (!session?.user?.clinic) {
-      throw new Error("No clinic selected");
+      throw new ActionError("No clinic selected");
     }
 
+    const clinicId = session.user.clinic.id;
+
+    const patient = await db.query.pacientsTable.findFirst({
+      columns: { id: true },
+      where: and(
+        eq(pacientsTable.id, data.patientId),
+        eq(pacientsTable.clinicId, clinicId),
+      ),
+    });
+
+    if (!patient) {
+      throw new ActionError("Patient not found");
+    }
+
+    // also checks that the doctor belongs to the clinic
     const availableTimes = await getAvailableTimes({
       doctorId: data.doctorId,
       date: data.date,
@@ -54,31 +79,30 @@ export const addAppointment = actionClient
     );
 
     if (!isTimeAvailable) {
-      throw new Error("Time slot unavailable");
+      throw new ActionError("Time slot unavailable");
     }
 
-    // Combine date and time
-    const [hours, minutes] = data.horario.split(":");
-    const appointmentDate = new Date(data.date);
-    appointmentDate.setHours(parseInt(hours, 10));
-    appointmentDate.setMinutes(parseInt(minutes, 10));
-    appointmentDate.setSeconds(0);
-    appointmentDate.setMilliseconds(0);
-
-    const appointment = await db
+    const [appointment] = await db
       .insert(appointmentsTable)
       .values({
-        clinicId: session.user.clinic.id,
+        clinicId,
         patientId: data.patientId,
         doctorId: data.doctorId,
         appointmentPriceInCents: data.appointmentPriceInCents,
-        date: appointmentDate,
+        date: clinicDateTimeToDate(data.date, data.horario),
       })
-      .returning();
+      .returning()
+      .catch((error) => {
+        // someone else took the slot after the check above
+        if (isUniqueViolation(error)) {
+          throw new ActionError("Time slot unavailable");
+        }
+        throw error;
+      });
 
     revalidatePath("/appointments");
     revalidatePath("/dashboard");
     return {
-      appointment: appointment[0],
+      appointment,
     };
   });

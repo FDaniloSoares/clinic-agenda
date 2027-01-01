@@ -96,7 +96,7 @@ export function AddAppointmentForm({ doctors, patients, children }: Props) {
   });
 
   const onSubmit = (values: FormValues) => {
-    execute(values);
+    execute({ ...values, date: format(values.date, "yyyy-MM-dd") });
   };
 
   const isDateAvalable = (date: Date) => {
@@ -134,7 +134,7 @@ export function AddAppointmentForm({ doctors, patients, children }: Props) {
     queryFn: () => {
       return getAvailableTimes({
         doctorId: form.watch("doctorId"),
-        date: form.watch("date"),
+        date: format(form.watch("date"), "yyyy-MM-dd"),
       });
     },
     enabled: !!form.watch("date") && !!form.watch("doctorId"),

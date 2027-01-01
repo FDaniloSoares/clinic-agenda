@@ -52,12 +52,11 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
       <CardContent className="flex flex-col gap-2">
         <Badge variant="outline">
           <Calendar1Icon className="mr-1" />
-          {availability.from.format("dddd")} to {availability.to.format("dddd")}
+          {availability.fromWeekday} to {availability.toWeekday}
         </Badge>
         <Badge variant="outline">
           <ClockIcon className="mr-1" />
-          {availability.from.format("HH:mm")} to{" "}
-          {availability.to.format("HH:mm")}
+          {availability.fromTime.slice(0, 5)} to {availability.toTime.slice(0, 5)}
         </Badge>
         <Badge variant="outline">
           <DollarSignIcon className="mr-1" />
@@ -77,8 +76,8 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
             isOpen={isUpsertDoctorFormOpen}
             doctor={{
               ...doctor,
-              availableFromTime: availability.from.format("HH:mm:ss"),
-              availableToTime: availability.to.format("HH:mm:ss"),
+              availableFromTime: availability.fromTime,
+              availableToTime: availability.toTime,
             }}
             onSuccess={() => setIsUpsertDoctorFormOpen(false)}
           />

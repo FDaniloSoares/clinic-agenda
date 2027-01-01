@@ -1,26 +1,27 @@
 "use server";
 
 import dayjs from "dayjs";
-import timezone from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { appointmentsTable, doctorsTable } from "@/db/schema";
+import {
+  formatInClinicTime,
+  getClinicDayRange,
+  utcTimeToClinicTime,
+} from "@/helpers/clinic-time";
 import { generateTimeSlots } from "@/helpers/time";
 import { auth } from "@/lib/auth";
-import { actionClient } from "@/lib/safe-action";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import { actionClient,ActionError } from "@/lib/safe-action";
 
 export const getAvailableTimes = actionClient
   .schema(
     z.object({
-      doctorId: z.string(),
-      date: z.date(),
+      doctorId: z.string().uuid(),
+      // calendar day in the clinic (YYYY-MM-DD), not an instant
+      date: z.string().date(),
     }),
   )
   .action(async ({ parsedInput }) => {
@@ -29,22 +30,25 @@ export const getAvailableTimes = actionClient
     });
 
     if (!session) {
-      throw new Error("Unauthorized");
+      throw new ActionError("Unauthorized");
     }
     if (!session?.user?.clinic) {
-      throw new Error("Clinic not found");
+      throw new ActionError("Clinic not found");
+    }
+
+    const doctor = await db.query.doctorsTable.findFirst({
+      where: and(
+        eq(doctorsTable.id, parsedInput.doctorId),
+        eq(doctorsTable.clinicId, session.user.clinic.id),
+      ),
+    });
+
+    if (!doctor) {
+      throw new ActionError("Doctor not found");
     }
 
     // check whether the doctor works on the selected weekday
     const selectedDayOfWeek = dayjs(parsedInput.date).day();
-
-    const doctor = await db.query.doctorsTable.findFirst({
-      where: eq(doctorsTable.id, parsedInput.doctorId),
-    });
-
-    if (!doctor) {
-      throw new Error("Doctor not found");
-    }
 
     const doctorIsAvailable =
       selectedDayOfWeek >= doctor.availableFromWeekday &&
@@ -55,51 +59,27 @@ export const getAvailableTimes = actionClient
     }
 
     // get the doctor's appointments on the selected day
+    const { start, end } = getClinicDayRange(parsedInput.date);
     const appointments = await db.query.appointmentsTable.findMany({
-      where: eq(appointmentsTable.doctorId, parsedInput.doctorId),
+      columns: { date: true },
+      where: and(
+        eq(appointmentsTable.doctorId, doctor.id),
+        gte(appointmentsTable.date, start),
+        lte(appointmentsTable.date, end),
+      ),
     });
 
-    // get the doctor's appointments on the selected day
-    const appointmentsOnSelectedDay = appointments
-      .filter((appointment) => {
-        return dayjs(appointment.date).isSame(parsedInput.date, "day");
-      })
-      .map((appointment) => dayjs(appointment.date).format("HH:mm:ss"));
+    const bookedTimes = appointments.map((appointment) =>
+      formatInClinicTime(appointment.date, "HH:mm:ss"),
+    );
 
-    const timeSlots = generateTimeSlots();
+    const availableFrom = utcTimeToClinicTime(doctor.availableFromTime);
+    const availableTo = utcTimeToClinicTime(doctor.availableToTime);
 
-    const doctorAvailableFrom = dayjs
-      .utc()
-      .set("hour", parseInt(doctor.availableFromTime.split(":")[0]))
-      .set("minute", parseInt(doctor.availableFromTime.split(":")[1]))
-      .set("second", 0)
-      .local();
-
-    const doctorAvailableTo = dayjs
-      .utc()
-      .set("hour", parseInt(doctor.availableToTime.split(":")[0]))
-      .set("minute", parseInt(doctor.availableToTime.split(":")[1]))
-      .set("second", 0)
-      .local();
-
-    const doctorTimeSlots = timeSlots.filter((time) => {
-      const timeAsDate = dayjs
-        .utc()
-        .set("hour", parseInt(time.split(":")[0]))
-        .set("minute", parseInt(time.split(":")[1]))
-        .set("second", 0);
-
-      return (
-        timeAsDate.format("HH:mm:ss") >=
-          doctorAvailableFrom.format("HH:mm:ss") &&
-        timeAsDate.format("HH:mm:ss") <= doctorAvailableTo.format("HH:mm:ss")
-      );
-    });
-
-    return doctorTimeSlots.map((time) => {
-      return {
+    return generateTimeSlots()
+      .filter((time) => time >= availableFrom && time <= availableTo)
+      .map((time) => ({
         value: time,
-        isAvailable: !appointmentsOnSelectedDay.includes(time),
-      };
-    });
+        isAvailable: !bookedTimes.includes(time),
+      }));
   });

@@ -39,10 +39,10 @@ export const PatientsTableActions = ({ patient }: { patient: Patient }) => {
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      const result = await deletePatient(patient.id);
+      const result = await deletePatient({ id: patient.id });
 
-      if (result.error) {
-        toast.error(result.error);
+      if (result?.serverError || result?.validationErrors) {
+        toast.error(result.serverError || "Failed to delete patient.");
       } else {
         toast.success("Patient deleted successfully!");
         setDeleteDialogIsOpen(false);

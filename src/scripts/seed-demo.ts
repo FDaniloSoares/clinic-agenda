@@ -80,7 +80,7 @@ const buildPatients = (clinicSuffix: string) =>
     const last = LAST_NAMES[(i * 7) % LAST_NAMES.length];
     return {
       name: `${first} ${last}`,
-      // email é UNIQUE no banco inteiro: sufixo da clínica evita colisão
+      // sufixo da clínica deixa claro de qual clínica é o paciente
       email: `${slug(first)}.${slug(last)}.${clinicSuffix}@demo.clinicagenda.dev`,
       phoneNumber: `119${String(80000000 + i * 1373).padStart(8, "0")}`,
       sex: (female ? "female" : "male") as "male" | "female",
